@@ -47,6 +47,13 @@ if let i = argv.firstIndex(of: "--render"), argv.count > i + 2 {
     }
     exit(0)
 }
+if let i = argv.firstIndex(of: "--nav-smoke"), argv.count > i + 2 {
+    MainActor.assumeIsolated {
+        do { for line in try NavigationSmoke.run(model: URL(fileURLWithPath: argv[i + 1]), node: argv[i + 2]) { print(line) } }
+        catch { print("error: \(error)"); exit(1) }
+    }
+    exit(0)
+}
 if let i = argv.firstIndex(of: "--server-smoke"), argv.count > i + 1 {
     // Headless: share a model with the light server, connect as a client and read it through the UI layer.
     MainActor.assumeIsolated {

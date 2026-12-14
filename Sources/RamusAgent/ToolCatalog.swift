@@ -150,7 +150,7 @@ enum ToolCatalog {
             try s.layout(diagram: a["diagram"])
         },
         Tool(name: "tidy_labels", title: "Tidy arrow labels",
-             description: "Re-size and re-place every arrow label of a diagram next to its arrow, away from boxes.",
+             description: "Clean a diagram up: move different arrows that run on top of each other onto lines of their own (branches of one arrow may share a line), then re-size and re-place every arrow label next to its arrow, away from boxes, other labels and lines.",
              properties: ["diagram": ref("Diagram id or code")], required: ["diagram"], readOnly: false) { s, a in
             try s.tidyLabels(diagram: a["diagram"])
         },

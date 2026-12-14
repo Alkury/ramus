@@ -407,3 +407,62 @@ extension DiagramEditor {
         }
     }
 }
+
+// MARK: - Separating merged arrows
+
+extension DiagramEditor {
+    /// Moves interior segment `pinIndex` of an arrow to `position` (x of a vertical segment, y of a
+    /// horizontal one). Different arrows leaving one box side share their bend lines (`Ordinate`), so
+    /// they run on top of each other; the segment first gets a line of its own, so only this arrow moves.
+    /// Returns false when the segment is the first or last one (its ends sit on a box or the border).
+    @discardableResult
+    public func moveSegment(sectorId: Int, pinIndex: Int, to position: Double) -> Bool {
+        ensureFresh()
+        guard let ps = paintSector(id: sectorId), pinIndex > 0, pinIndex < ps.pinCount - 1 else { return false }
+        let pin = ps.pin(pinIndex)
+        let horizontal = pin.type == PaintSector.pinTypeX
+        edit {
+            let line = Ordinate(type: horizontal ? Ordinate.typeY : Ordinate.typeX)
+            line.position = position
+            for p in [pin.start, pin.end] {
+                if horizontal { p.setYOrdinate(line) } else { p.setXOrdinate(line) }
+            }
+            PaintSector.save(ps, engine: engine)
+            refactor.lightSaveToFunction()
+        }
+        reloadPanelsAndNotify()
+        return true
+    }
+}
+
+extension DiagramEditor {
+    /// Runs `body` and throws its changes away (journal rollback + reload), returning what it measured.
+    /// For trying a move out before making it. An open transaction is committed first.
+    public func tryOut<T>(_ body: () -> T) -> T {
+        if isUserTransactionStarted { commitUserTransaction() }
+        startUserTransaction()
+        let r = body()
+        applying += 1
+        if isUserTransactionStarted { journaled?.rollbackUserTransaction() }
+        applying -= 1
+        refreshAfterJournal()
+        return r
+    }
+}
+
+extension DiagramEditor {
+    /// Runs `body` as one transaction and keeps it only when `body` returns true.
+    @discardableResult
+    public func attempt(_ body: () -> Bool) -> Bool {
+        if isUserTransactionStarted { commitUserTransaction() }
+        startUserTransaction()
+        let keep = body()
+        applying += 1
+        if isUserTransactionStarted {
+            if keep { refactor.lightSaveToFunction(); commitUserTransaction() } else { journaled?.rollbackUserTransaction() }
+        }
+        applying -= 1
+        if !keep { refreshAfterJournal() }
+        return keep
+    }
+}

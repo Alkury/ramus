@@ -158,6 +158,14 @@ extension AgentSession {
                 issues.append("\(a.code) and \(b.code) overlap")
             }
         }
+        // Different arrows must not run on top of each other (branches of one arrow may).
+        let geometry = snap.arrows.map { (id: $0.sector.elementId, name: $0.labelText, pts: $0.points) }
+        var seen = Set<String>()
+        for (x, y) in Self.merges(Self.segments(geometry)) {
+            let pair = [x.name, y.name].sorted()
+            guard seen.insert(pair.joined(separator: "|")).inserted else { continue }
+            issues.append("arrows '\(pair[0])' and '\(pair[1])' run on top of each other — call tidy_labels to separate them")
+        }
         return issues
     }
 
@@ -571,8 +579,11 @@ extension AgentSession {
         let pts = ps.polyline
         guard !text.isEmpty, pts.count > 1 else { return }
         let font = ps.font
+        // Never narrower than the longest word: a label must not break a word in two.
+        let longestWord = text.split(whereSeparator: { $0 == " " || $0 == "\n" })
+            .map { e.measurer.advance(String($0), font: font) }.max() ?? 0
         func size(maxWidth: Double) -> (w: Double, h: Double) {
-            let want = (min(e.measurer.advance(text, font: font), maxWidth) + 8).rounded(.up)
+            let want = (max(longestWord, min(e.measurer.advance(text, font: font), maxWidth)) + 10).rounded(.up)
             if let r = e.labelSize(sectorId: sectorId, width: want) { return (max(r.width, want).rounded(.up), r.height.rounded(.up)) }
             return (want, (TextLayoutEngine.layout(text, font: font, width: want - 6, measurer: e.measurer).height + 4).rounded(.up))
         }
@@ -590,35 +601,82 @@ extension AgentSession {
         }
         var best: (score: Int, rect: FRectangle)?
         let segments = zip(pts, pts.dropFirst()).sorted { hypot($0.1.x - $0.0.x, $0.1.y - $0.0.y) > hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+        let ts = stride(from: 0.05, through: 0.95, by: 0.1).map { $0 }
         for (rank, (p, q)) in segments.enumerated() {
             let horizontal = abs(p.y - q.y) < 0.5
             let len = hypot(q.x - p.x, q.y - p.y)
-            var sizes = [size(maxWidth: 110), size(maxWidth: 80)]
+            guard len >= 8 else { continue }
+            var sizes = [size(maxWidth: 110), size(maxWidth: 80), size(maxWidth: 60)]
             if horizontal && len >= 44 { sizes.append(size(maxWidth: max(36, len - 16))) }
             for (w, h) in sizes {
                 let lo = min(p.x, q.x), hi = max(p.x, q.x), top = min(p.y, q.y), bottom = max(p.y, q.y)
-                var candidates: [FRectangle] = []
-                if horizontal {
-                    for t in [0.5, 0.25, 0.75, 0.1, 0.9] {
-                        let x = lo + (hi - lo) * t - w / 2
-                        candidates += [FRectangle(x, p.y - h - 2, w, h), FRectangle(x, p.y + 3, w, h)]
+                for gap in [2.0, 8.0, 16.0] {
+                    var candidates: [FRectangle] = []
+                    for t in ts {
+                        if horizontal {
+                            let x = lo + (hi - lo) * t - w / 2
+                            candidates += [FRectangle(x, p.y - h - gap, w, h), FRectangle(x, p.y + gap + 1, w, h)]
+                        } else {
+                            let y = top + (bottom - top) * t - h / 2
+                            candidates += [FRectangle(p.x + gap + 3, y, w, h), FRectangle(p.x - w - gap - 3, y, w, h)]
+                        }
                     }
-                } else {
-                    for t in [0.5, 0.3, 0.7, 0.15, 0.85] {
-                        let y = top + (bottom - top) * t - h / 2
-                        candidates += [FRectangle(p.x + 5, y, w, h), FRectangle(p.x - w - 5, y, w, h)]
+                    for c in candidates {
+                        let r = FRectangle(max(2, min(W - w - 2, c.x)), max(2, min(H - h - 2, c.y)), w, h)
+                        var score = crossings(r) * 100 + rank * 3 + Int(w / 40) + Int(gap / 2) + Int(h / 10)
+                        if boxes.contains(where: { Self.intersects($0, r, margin: 2) }) { score += 10_000 }
+                        if others.contains(where: { Self.intersects($0, r, margin: 1) }) { score += 5_000 }
+                        if best == nil || score < best!.score { best = (score, r) }
                     }
-                }
-                for c in candidates {
-                    let r = FRectangle(max(2, min(W - w - 2, c.x)), max(2, min(H - h - 2, c.y)), w, h)
-                    var score = crossings(r) * 100 + rank * 3 + Int(w / 40)
-                    if boxes.contains(where: { Self.intersects($0, r, margin: 2) }) { score += 10_000 }
-                    if others.contains(where: { Self.intersects($0, r, margin: 1) }) { score += 5_000 }
-                    if best == nil || score < best!.score { best = (score, r) }
-                    if score < 20 { e.setLabelBounds(sectorId: sectorId, r); return }
                 }
             }
+            // A crossing-free spot on the longest segments is good enough.
+            if let b = best, b.score < 100, rank >= 1 { break }
         }
+        // IDEF0 squiggle: when no spot beside the arrow is free of lines, the label may sit in free
+        // space nearby, joined to its arrow by a tilde.
+        if let b = best, b.score >= 100, let (p, q) = segments.first {
+            let mid = FloatPoint((p.x + q.x) / 2, (p.y + q.y) / 2)
+            let (w, h) = size(maxWidth: 110)
+            var remote: (score: Double, rect: FRectangle)?
+            /// The squiggle runs from the label's nearest edge point to the arrow: it must not cross a
+            /// box, and should cross as few lines as possible.
+            func tildeCost(_ r: FRectangle) -> Double? {
+                let a = FloatPoint(min(max(mid.x, r.x), r.right), min(max(mid.y, r.y), r.bottom))
+                var linesCrossed = 0
+                for i in 1..<24 {
+                    let t = Double(i) / 24
+                    let pt = FloatPoint(a.x + (mid.x - a.x) * t, a.y + (mid.y - a.y) * t)
+                    if boxes.contains(where: { pt.x > $0.x + 1 && pt.x < $0.right - 1 && pt.y > $0.y + 1 && pt.y < $0.bottom - 1 }) { return nil }
+                }
+                for (s0, s1) in segs where !(s0 == p && s1 == q) {
+                    let h = abs(s0.y - s1.y) < 0.5
+                    let lo = h ? min(s0.x, s1.x) : min(s0.y, s1.y), hi = h ? max(s0.x, s1.x) : max(s0.y, s1.y)
+                    let c = h ? s0.y : s0.x
+                    let (u0, u1) = h ? (a.y, mid.y) : (a.x, mid.x)
+                    guard (u0 - c) * (u1 - c) < 0 else { continue }
+                    let k = (c - u0) / (u1 - u0)
+                    let other = h ? a.x + (mid.x - a.x) * k : a.y + (mid.y - a.y) * k
+                    if other > lo && other < hi { linesCrossed += 1 }
+                }
+                return hypot(a.x - mid.x, a.y - mid.y) + Double(linesCrossed) * 60
+            }
+            for dy in stride(from: -170.0, through: 170, by: 10) {
+                for dx in stride(from: -220.0, through: 220, by: 10) {
+                    let r = FRectangle(max(2, min(W - w - 2, mid.x + dx - w / 2)), max(2, min(H - h - 2, mid.y + dy - h / 2)), w, h)
+                    guard crossings(r) == 0, !boxes.contains(where: { Self.intersects($0, r, margin: 3) }),
+                          !others.contains(where: { Self.intersects($0, r, margin: 2) }), let d = tildeCost(r) else { continue }
+                    if remote == nil || d < remote!.score { remote = (d, r) }
+                }
+            }
+            if let r = remote {
+                e.setLabelBounds(sectorId: sectorId, r.rect)
+                if !ps.showTilda { e.toggleTilde(sectorId: sectorId) }
+                e.placeTilde(sectorId: sectorId, at: mid)
+                return
+            }
+        }
+        if ps.showTilda { e.toggleTilde(sectorId: sectorId) }
         if let best { e.setLabelBounds(sectorId: sectorId, best.rect) }
     }
 
@@ -631,10 +689,119 @@ extension AgentSession {
         }
     }
 
+    /// A stretch where two different arrows run along each other closer than this reads as one line.
+    static let mergeGap = 8.0
+
+    struct Seg { let sector: Int; let name: String; let pin: Int; let last: Int; let p: FloatPoint; let q: FloatPoint
+        var vertical: Bool { abs(p.x - q.x) < 0.5 }
+    }
+
+    static func segments(_ geometry: [(id: Int, name: String, pts: [FloatPoint])]) -> [Seg] {
+        geometry.flatMap { g in g.pts.indices.dropLast().map { i in Seg(sector: g.id, name: g.name, pin: i, last: g.pts.count - 2, p: g.pts[i], q: g.pts[i + 1]) } }
+    }
+
+    /// Pairs of segments of different arrows that run along each other. Branches of one arrow
+    /// (same name) may share a line: they are one flow.
+    static func merges(_ segs: [Seg]) -> [(Seg, Seg)] {
+        var out: [(Seg, Seg)] = []
+        for (i, a) in segs.enumerated() {
+            for b in segs[(i + 1)...] where a.name != b.name && a.vertical == b.vertical {
+                let d = a.vertical ? abs(a.p.x - b.p.x) : abs(a.p.y - b.p.y)
+                let (lo1, hi1) = a.vertical ? (min(a.p.y, a.q.y), max(a.p.y, a.q.y)) : (min(a.p.x, a.q.x), max(a.p.x, a.q.x))
+                let (lo2, hi2) = b.vertical ? (min(b.p.y, b.q.y), max(b.p.y, b.q.y)) : (min(b.p.x, b.q.x), max(b.p.x, b.q.x))
+                if d < mergeGap && min(hi1, hi2) - max(lo1, lo2) > 6 { out.append((a, b)) }
+            }
+        }
+        return out
+    }
+
+    /// Merges weigh most, then lines through boxes, then plain crossings.
+    static func tangleScore(_ segs: [Seg], boxes: [FRectangle]) -> Int {
+        var score = merges(segs).count * 1000
+        for s in segs {
+            let r = FRectangle(min(s.p.x, s.q.x), min(s.p.y, s.q.y), abs(s.p.x - s.q.x), abs(s.p.y - s.q.y))
+            for b in boxes where r.x < b.right - 1 && b.x + 1 < r.right && r.y < b.bottom - 1 && b.y + 1 < r.bottom { score += 5000 }
+        }
+        for (i, a) in segs.enumerated() {
+            for b in segs[(i + 1)...] where a.sector != b.sector && a.vertical != b.vertical {
+                let (h, v) = a.vertical ? (b, a) : (a, b)
+                if min(h.p.x, h.q.x) < v.p.x && v.p.x < max(h.p.x, h.q.x) && min(v.p.y, v.q.y) < h.p.y && h.p.y < max(v.p.y, v.q.y) { score += 10 }
+            }
+        }
+        return score
+    }
+
+    /// Moves different arrows that run on top of each other apart. An interior bend gets a line of
+    /// its own; a branch leaving a junction is dragged as a person would (the junction slides along its
+    /// trunk). Every move is tried for real and undone unless the diagram gets cleaner: no merges,
+    /// nothing through a box, the fewest crossings.
+    func separateArrows(_ e: DiagramEditor) {
+        func geometry() -> [(id: Int, name: String, pts: [FloatPoint])] {
+            e.refactor.sectors.map { (id: $0.sector.elementId, name: $0.labelText, pts: $0.polyline) }
+        }
+        /// Two different junctions closer than a few units read as one four-way knot.
+        func knots() -> Int {
+            var spots: [(Int, FloatPoint)] = []
+            for ps in e.refactor.sectors {
+                let pts = ps.polyline
+                guard let first = pts.first, let last = pts.last else { continue }
+                if let c = ps.sector.start.crosspoint { spots.append((c.globalId, first)) }
+                if let c = ps.sector.end.crosspoint { spots.append((c.globalId, last)) }
+            }
+            var n = 0
+            for (i, a) in spots.enumerated() {
+                for b in spots[(i + 1)...] where a.0 != b.0 && hypot(a.1.x - b.1.x, a.1.y - b.1.y) < 3 { n += 1 }
+            }
+            return n
+        }
+        func score() -> Int { Self.tangleScore(Self.segments(geometry()), boxes: e.renderModel.boxes.map(\.bounds)) + knots() * 1000 }
+        func segment(_ id: Int, _ pin: Int) -> Seg? { Self.segments(geometry()).first { $0.sector == id && $0.pin == pin } }
+        /// Ends of a first/last segment that sit on a junction (not a box side or the frame).
+        func movableEnd(_ s: Seg) -> Bool {
+            guard let ps = e.refactor.sectors.first(where: { $0.sector.elementId == s.sector }) else { return false }
+            if s.pin == 0 && s.pin == s.last { return false }
+            if s.pin == 0 { return ps.sector.start.function == nil && ps.sector.start.crosspoint != nil }
+            return ps.sector.end.function == nil && ps.sector.end.crosspoint != nil
+        }
+        func move(_ s: Seg, to pos: Double) {
+            if s.pin > 0 && s.pin < s.last {
+                e.moveSegment(sectorId: s.sector, pinIndex: s.pin, to: pos)
+            } else {
+                let mid = FloatPoint((s.p.x + s.q.x) / 2, (s.p.y + s.q.y) / 2)
+                let target = s.vertical ? FloatPoint(pos, mid.y) : FloatPoint(mid.x, pos)
+                e.tool = .cursor
+                e.pointerDown(mid); e.pointerDragged(target); e.pointerUp(target, clickCount: 1)
+            }
+        }
+        var skipped = Set<String>()
+        for _ in 0..<24 {
+            let segs = Self.segments(geometry())
+            let base = score()
+            guard let (a, b) = Self.merges(segs).first(where: { !skipped.contains("\($0.0.sector).\($0.0.pin)-\($0.1.sector).\($0.1.pin)") }) else { return }
+            var best: (score: Int, seg: Seg, pos: Double)?
+            for s in [a, b] where (s.pin > 0 && s.pin < s.last) || movableEnd(s) {
+                let here = s.vertical ? s.p.x : s.p.y
+                let limit = s.vertical ? e.clientWidth : e.clientHeight
+                for d in [10.0, 14, 18, 24, 30, 38, 48] {
+                    for pos in [here + d, here - d] where pos > 4 && pos < limit - 4 {
+                        let after = e.tryOut { () -> Int in move(s, to: pos); return score() + Int(d / 6) }
+                        if best == nil || after < best!.score { best = (after, s, pos) }
+                    }
+                }
+            }
+            guard let best, best.score < base, let s = segment(best.seg.sector, best.seg.pin) else {
+                skipped.insert("\(a.sector).\(a.pin)-\(b.sector).\(b.pin)"); continue
+            }
+            let kept = e.attempt { move(s, to: best.pos); return score() < base }
+            if !kept { skipped.insert("\(a.sector).\(a.pin)-\(b.sector).\(b.pin)") }
+        }
+    }
+
     /// Re-places the labels of every named arrow on a diagram.
     public func tidyLabels(diagram: Any?) throws -> JSONObject {
         let (f, q) = try resolveFunction(diagram)
         try withEditor(f.elementId) { e in
+            separateArrows(e)
             for ps in e.refactor.sectors where !ps.labelText.isEmpty { placeLabel(e, sectorId: ps.sector.elementId) }
         }
         return describe(function(f.elementId)!.0, model: q)

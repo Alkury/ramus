@@ -32,7 +32,7 @@ para Windows/Java.
 
 ## Instalación
 
-Descarga `Ramus-3.0.0-arm64.dmg` de [Releases](https://github.com/Alkury/ramus/releases), ábrelo y arrastra
+Descarga `Ramus-3.0.1-arm64.dmg` de [Releases](https://github.com/Alkury/ramus/releases), ábrelo y arrastra
 **Ramus** a Aplicaciones. La primera vez: clic derecho → **Abrir** (la app no está notarizada).
 
 ## Licencia

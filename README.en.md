@@ -36,7 +36,7 @@ existing coursework and company models keep working.
 
 ## Install
 
-1. Download `Ramus-3.0.0-arm64.dmg` from [Releases](https://github.com/Alkury/ramus/releases).
+1. Download `Ramus-3.0.1-arm64.dmg` from [Releases](https://github.com/Alkury/ramus/releases).
 2. Open it and drag **Ramus** to Applications.
 3. The app is not notarised: the first time, right-click it and choose **Open**.
 

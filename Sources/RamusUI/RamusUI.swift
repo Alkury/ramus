@@ -174,6 +174,8 @@ public final class DocumentSession {
 
     private func attachEngine(_ engine: Engine & Journaled, rules: AccessRules, title: String) {
         isEdited = false
+        model.selectedNode = nil
+        model.treeGeneration += 1
         let tracker = EditTracker { [weak self] in
             MainActor.assumeIsolated {
                 self?.isEdited = true
@@ -484,7 +486,21 @@ public final class DocumentSession {
     private func goToParent() { editorHost.editor?.up() }
 
     /// Opens the selected box's diagram, or asks for a decomposition template when it has none.
-    private func goToChild() { editorHost.editor?.down() }
+    /// With no box selected, the box picked in the sidebar is used when it is on this diagram;
+    /// otherwise a hint says what to do instead of the button doing nothing.
+    private func goToChild() {
+        guard let e = editorHost.editor else { return }
+        if e.selection.functionIds.isEmpty && e.function.realChildCount != 1 {
+            if let sel = model.selectedNode, let f = functions[sel],
+               (f.parent as? NFunction)?.elementId == e.function.elementId {
+                e.select(functionId: f.elementId)
+            } else {
+                editorHost.message = String(localized: "Select a box on the diagram, then press Decompose to go down into it.")
+                return
+            }
+        }
+        e.down()
+    }
 
     // MARK: Undo
 

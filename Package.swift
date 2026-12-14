@@ -32,7 +32,7 @@ let package = Package(
         .testTarget(name: "RamusWorkspaceTests", dependencies: ["RamusWorkspace"], swiftSettings: v5),
         .target(name: "RamusAgent", dependencies: ["RamusCore", "RamusAttributes", "RamusEval", "RamusIDEF0", "RamusReports", "RamusCharts", "RamusExcel", "RamusWorkspace"], swiftSettings: v5),
         .executableTarget(name: "ramus-mcp", dependencies: ["RamusAgent"], swiftSettings: v5),
-        .testTarget(name: "RamusAgentTests", dependencies: ["RamusAgent"], swiftSettings: v5),
+        .testTarget(name: "RamusAgentTests", dependencies: ["RamusAgent", "RamusIDEF0"], swiftSettings: v5),
         .target(name: "RamusDesign", swiftSettings: v5),
         .executableTarget(name: "RamusPreview", dependencies: ["RamusDesign"], swiftSettings: v5),
         .executableTarget(name: "ramus-design-tool", dependencies: ["RamusDesign"], swiftSettings: v5),

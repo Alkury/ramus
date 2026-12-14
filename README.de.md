@@ -32,7 +32,7 @@ Ramus 3.0 ist eine vollständige Neuentwicklung von [Ramus](https://github.com/V
 
 ## Installation
 
-`Ramus-3.0.0-arm64.dmg` von den [Releases](https://github.com/Alkury/ramus/releases) laden, öffnen und
+`Ramus-3.0.1-arm64.dmg` von den [Releases](https://github.com/Alkury/ramus/releases) laden, öffnen und
 **Ramus** in „Programme“ ziehen. Beim ersten Start: Rechtsklick → **Öffnen** (die App ist nicht notarisiert).
 
 ## Lizenz

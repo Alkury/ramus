@@ -4,6 +4,7 @@
 
 import Foundation
 import XCTest
+import RamusIDEF0
 @testable import RamusAgent
 
 final class MCPServerTests: XCTestCase {
@@ -121,6 +122,30 @@ final class MCPServerTests: XCTestCase {
         XCTAssertTrue(json.contains("Ship order") && json.contains("\"A3\""))
         let reread = try call("get_diagram", ["diagram": "A0"])
         XCTAssertEqual((reread["arrows"] as? [JSONObject])?.count, (a0["arrows"] as? [JSONObject])?.count)
+    }
+
+    /// Several outputs of one box start on a shared bend line; tidy_labels must give each its own.
+    func testTidySeparatesMergedArrows() throws {
+        let path = dir.appendingPathComponent("merge.rsf").path
+        try call("new_model", ["name": "Merge", "top_activity": "Repair", "path": path])
+        try call("connect", ["diagram": "A-0", "from": ["border": "top"], "to": ["box": "A0", "side": "control"], "name": "Rules"])
+        try call("decompose", ["box": "A0", "children": ["Accept", "Fix", "Test"]])
+        try call("connect", ["diagram": "A0", "from": ["border": "top"], "to": ["box": "A1", "side": "control"], "name": "Rules"])
+        try call("connect", ["diagram": "A0", "from": ["box": "A1"], "to": ["box": "A2", "side": "input"], "name": "Device"])
+        try call("connect", ["diagram": "A0", "from": ["box": "A2"], "to": ["box": "A3", "side": "input"], "name": "Fixed device"])
+        try call("connect", ["diagram": "A0", "from": ["box": "A3"], "to": ["border": "right"], "name": "Repaired device"])
+        try call("connect", ["diagram": "A0", "from": ["box": "A3"], "to": ["border": "right"], "name": "Test report"])
+        try call("connect", ["diagram": "A0", "from": ["box": "A3"], "to": ["box": "A2", "side": "control"], "name": "Test remarks"])
+        try call("tidy_labels", ["diagram": "A0"])
+        let d = try call("get_diagram", ["diagram": "A0"])
+        let arrows = try XCTUnwrap(d["arrows"] as? [JSONObject])
+        let geometry = arrows.map { a -> (id: Int, name: String, pts: [FloatPoint]) in
+            let pts = (a["points"] as? [[Double]] ?? []).map { FloatPoint($0[0], $0[1]) }
+            return (a["id"] as? Int ?? 0, a["name"] as? String ?? "", pts)
+        }
+        XCTAssertTrue(AgentSession.merges(AgentSession.segments(geometry)).isEmpty, "\(arrows)")
+        let issues = (d["issues"] as? [String]) ?? []
+        XCTAssertFalse(issues.contains { $0.contains("on top of each other") }, "\(issues)")
     }
 
     func testReadsRealFixture() throws {

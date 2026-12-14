@@ -37,7 +37,11 @@ public final class MCPServer {
     - Name boxes with a verb phrase and arrows with a short noun phrase (2–4 words); labels are sized to \
     their text at 10 pt and placed beside their own arrow, never across a box or another label, with as \
     few line crossings as possible.
-    - After moving boxes or adding many arrows, call tidy_labels on the diagram; keep 3–6 boxes per \
+    - Different arrows must never run on top of each other: two outputs of one box, or two controls \
+    from the top, need lines of their own. Only branches of one arrow (same name, split at a junction) \
+    may share a line. get_diagram/validate report merged arrows; tidy_labels moves them apart.
+    - After moving boxes or adding many arrows, call tidy_labels on the diagram (it separates merged \
+    arrows, then re-places labels); keep 3–6 boxes per \
     diagram and let decompose/layout_diagram place them on the IDEF0 staircase.
     - Run validate before save_model and fix every issue it reports.
 

@@ -8,7 +8,7 @@ public struct RamusAboutView: View {
     public init() {}
 
     var version: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.1"
         return String(localized: "Version \(v)")
     }
 

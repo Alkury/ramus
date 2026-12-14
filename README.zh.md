@@ -28,7 +28,7 @@ Ramus 3.0 是用 Swift 和 SwiftUI 为 macOS 27 完全重写的 [Ramus](https://
 
 ## 安装
 
-从 [Releases](https://github.com/Alkury/ramus/releases) 下载 `Ramus-3.0.0-arm64.dmg`，打开后将 **Ramus**
+从 [Releases](https://github.com/Alkury/ramus/releases) 下载 `Ramus-3.0.1-arm64.dmg`，打开后将 **Ramus**
 拖到“应用程序”。首次启动请右键点击并选择 **打开**（应用未经公证）。
 
 ## 许可证

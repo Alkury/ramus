@@ -8,6 +8,9 @@ import SwiftUI
 public final class ShellModel {
     public var workspace: Workspace = .models
     public var tree: [Workspace: [TreeNode]] = [:]
+    /// Changes whenever another document is attached. Node ids are element ids, which repeat between
+    /// files; without a fresh list the outline would reuse rows of the previous file (ghost rows).
+    public var treeGeneration = 0
     public var selectedNode: String?
     public var openDiagrams: [DiagramScene] = []
     public var activeDiagramID: String?
@@ -65,7 +68,7 @@ public struct RamusShellView: View {
     public var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 380)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 300, max: 420)
         } detail: {
             detail
                 .inspector(isPresented: $model.showsInspector) {
@@ -88,20 +91,9 @@ public struct RamusShellView: View {
                 .padding(.bottom, RamusTheme.Space.s)
 
             List(model.tree[model.workspace] ?? [], children: \.children, selection: $model.selectedNode) { node in
-                HStack(spacing: RamusTheme.Space.s) {
-                    RamusIconView(node.icon)
-                        .foregroundStyle(.tint)
-                        .frame(width: 20)
-                    Text(node.title).lineLimit(1)
-                    Spacer(minLength: 4)
-                    if !node.number.isEmpty {
-                        Text(node.number)
-                            .font(RamusTheme.Typography.nodeNumber)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .tag(node.id)
+                SidebarNodeRow(node: node).tag(node.id)
             }
+            .id("\(model.treeGeneration)-\(model.workspace.rawValue)")
             .listStyle(.sidebar)
             .onChange(of: model.selectedNode) { _, id in if let id { model.onOpenNode(id) } }
         }
@@ -399,5 +391,30 @@ struct InspectorRow: View {
                 }
             }
         }
+    }
+}
+
+
+/// One row of the sidebar tree. On a selected (prominent) row the green icon and the grey node
+/// number turn white like the title, instead of sitting green-on-blue.
+private struct SidebarNodeRow: View {
+    let node: TreeNode
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        let selected = prominence == .increased
+        HStack(spacing: RamusTheme.Space.s) {
+            RamusIconView(node.icon)
+                .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+                .frame(width: 20)
+            Text(node.title).lineLimit(1).truncationMode(.tail)
+            Spacer(minLength: 4)
+            if !node.number.isEmpty {
+                Text(node.number)
+                    .font(RamusTheme.Typography.nodeNumber)
+                    .foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+            }
+        }
+        .help(node.number.isEmpty ? node.title : "\(node.number) \(node.title)")
     }
 }

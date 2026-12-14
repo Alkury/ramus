@@ -453,3 +453,27 @@ public enum ServerSmoke {
         return out
     }
 }
+
+/// Headless check of sidebar → "Decompose" navigation on a real model.
+public enum NavigationSmoke {
+    @MainActor public static func run(model url: URL, node code: String) throws -> [String] {
+        RamusRuntime.registerAll()
+        let s = DocumentSession()
+        try s.open(url)
+        defer { s.closeDocument() }
+        func find(_ nodes: [TreeNode]) -> TreeNode? {
+            for n in nodes { if n.number == code { return n }; if let c = find(n.children ?? []) { return c } }
+            return nil
+        }
+        guard let n = find(s.model.tree[.models] ?? []) else { return ["no node \(code)"] }
+        var out: [String] = []
+        s.model.selectedNode = n.id
+        s.model.onOpenNode(n.id)
+        let e = s.editorHost.editor
+        out.append("after sidebar pick: diagram \(e.map { $0.function.name } ?? "-"), selected boxes \(e?.selection.functionIds ?? [])")
+        s.model.onGoToChild()
+        let e2 = s.editorHost.editor
+        out.append("after Decompose: diagram \(e2.map { $0.function.name } ?? "-"), active tab \(s.model.activeDiagramID ?? "-"), decompose sheet for \(s.editorHost.decomposeFunctionId.map(String.init) ?? "none"), hint: \(s.editorHost.message ?? "-")")
+        return out
+    }
+}

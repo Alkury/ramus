@@ -80,10 +80,21 @@ decompose      {"box": "A0", "children": ["Accept order", "Pick and pack", "Ship
 connect        {"diagram": "A0", "from": {"border": "left"}, "to": {"box": "A1", "side": "input"}, "name": "Customer order"}
 connect        {"diagram": "A0", "from": {"box": "A1"}, "to": {"box": "A2", "side": "input"}, "name": "Confirmed order"}
 …
+tidy_labels    {"diagram": "A0"}
 validate       {}
 save_model     {}
 render_diagram {"diagram": "A0", "path": "~/A0.svg"}
 ```
+
+### Clean diagrams
+
+- Different arrows never run on top of each other. Two outputs of one box, or two controls from the
+  top, get lines of their own; only branches of one arrow (same name, split at a junction) share a line.
+- Labels sit beside their own arrow, never on a box, another label or a line; when there is no free
+  spot beside the arrow, the label moves to free space nearby and is joined to it with a tilde.
+- `tidy_labels` does both: it moves merged arrows apart (each move is tried and kept only if the
+  diagram gets cleaner, never through a box), then re-places every label. `get_diagram` and
+  `validate` report merged arrows as issues.
 
 ### What `get_diagram` returns
 
