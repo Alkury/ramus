@@ -1,0 +1,44 @@
+#case 0 267
+schema: 4
+empty-list: []
+empty-map: {}
+flag: true
+neg: -5
+tables:
+- - 'a'
+  - 'b'
+- []
+- - x: 1
+    y: |-
+      z
+      w
+  - x: 1
+    y: |-
+      z
+      w
+- - - 1
+    - 2
+  - {}
+nested:
+  m:
+    list:
+    - {}
+    - []
+    - 's'
+? ''
+: 'empty key'
+last: |+
+  ends
+
+
+#case 1 12
+only: |
+  x
+
+#case 2 3
+{}
+
+#case 3 11
+root: |2+
+
+

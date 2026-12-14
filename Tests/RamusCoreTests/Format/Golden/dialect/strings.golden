@@ -1,0 +1,1528 @@
+#case 0 114
+value: 'plain'
+plain: 1
+list:
+- 'plain'
+- 'plain'
+outer:
+  inner:
+  - k: 'plain'
+    plain: 'plain'
+  - - 'plain'
+
+#case 1 88
+value: ''
+? ''
+: 1
+list:
+- ''
+- ''
+outer:
+  inner:
+  - k: ''
+    ? ''
+    : ''
+  - - ''
+
+#case 2 118
+value: 'it''s'
+'it''s': 1
+list:
+- 'it''s'
+- 'it''s'
+outer:
+  inner:
+  - k: 'it''s'
+    'it''s': 'it''s'
+  - - 'it''s'
+
+#case 3 142
+value: 'say "hi"'
+'say "hi"': 1
+list:
+- 'say "hi"'
+- 'say "hi"'
+outer:
+  inner:
+  - k: 'say "hi"'
+    'say "hi"': 'say "hi"'
+  - - 'say "hi"'
+
+#case 4 158
+value: 'back\slash'
+'back\slash': 1
+list:
+- 'back\slash'
+- 'back\slash'
+outer:
+  inner:
+  - k: 'back\slash'
+    'back\slash': 'back\slash'
+  - - 'back\slash'
+
+#case 5 150
+value: "tab\there"
+"tab\there": 1
+list:
+- "tab\there"
+- "tab\there"
+outer:
+  inner:
+  - k: "tab\there"
+    "tab\there": "tab\there"
+  - - "tab\there"
+
+#case 6 142
+value: "cr\rhere"
+"cr\rhere": 1
+list:
+- "cr\rhere"
+- "cr\rhere"
+outer:
+  inner:
+  - k: "cr\rhere"
+    "cr\rhere": "cr\rhere"
+  - - "cr\rhere"
+
+#case 7 184
+value: "crlf\r\nline"
+? "crlf\r\nline"
+: 1
+list:
+- "crlf\r\nline"
+- "crlf\r\nline"
+outer:
+  inner:
+  - k: "crlf\r\nline"
+    ? "crlf\r\nline"
+    : "crlf\r\nline"
+  - - "crlf\r\nline"
+
+#case 8 104
+value: |2+
+
+? |2+
+
+: 1
+list:
+- |2+
+
+- |2+
+
+outer:
+  inner:
+  - k: |2+
+
+    ? |2+
+
+    : |2+
+
+  - - |2+
+
+
+#case 9 112
+value: |2+
+
+
+? |2+
+
+
+: 1
+list:
+- |2+
+
+
+- |2+
+
+
+outer:
+  inner:
+  - k: |2+
+
+
+    ? |2+
+
+
+    : |2+
+
+
+  - - |2+
+
+
+
+#case 10 128
+value: |
+  a
+? |
+  a
+: 1
+list:
+- |
+  a
+- |
+  a
+outer:
+  inner:
+  - k: |
+      a
+    ? |
+      a
+    : |
+      a
+  - - |
+      a
+
+#case 11 144
+value: |+
+  a
+
+? |+
+  a
+
+: 1
+list:
+- |+
+  a
+
+- |+
+  a
+
+outer:
+  inner:
+  - k: |+
+      a
+
+    ? |+
+      a
+
+    : |+
+      a
+
+  - - |+
+      a
+
+
+#case 12 184
+value: |-
+  a
+  b
+? |-
+  a
+  b
+: 1
+list:
+- |-
+  a
+  b
+- |-
+  a
+  b
+outer:
+  inner:
+  - k: |-
+      a
+      b
+    ? |-
+      a
+      b
+    : |-
+      a
+      b
+  - - |-
+      a
+      b
+
+#case 13 184
+value: |
+  a
+
+  b
+? |
+  a
+
+  b
+: 1
+list:
+- |
+  a
+
+  b
+- |
+  a
+
+  b
+outer:
+  inner:
+  - k: |
+      a
+
+      b
+    ? |
+      a
+
+      b
+    : |
+      a
+
+      b
+  - - |
+      a
+
+      b
+
+#case 14 248
+value: |2-
+   leading
+  x
+? |2-
+   leading
+  x
+: 1
+list:
+- |2-
+   leading
+  x
+- |2-
+   leading
+  x
+outer:
+  inner:
+  - k: |2-
+       leading
+      x
+    ? |2-
+       leading
+      x
+    : |2-
+       leading
+      x
+  - - |2-
+       leading
+      x
+
+#case 15 344
+value: |-
+  x
+   trailing-break-space
+? |-
+  x
+   trailing-break-space
+: 1
+list:
+- |-
+  x
+   trailing-break-space
+- |-
+  x
+   trailing-break-space
+outer:
+  inner:
+  - k: |-
+      x
+       trailing-break-space
+    ? |-
+      x
+       trailing-break-space
+    : |-
+      x
+       trailing-break-space
+  - - |-
+      x
+       trailing-break-space
+
+#case 16 184
+value: "trailing \nx"
+? "trailing \nx"
+: 1
+list:
+- "trailing \nx"
+- "trailing \nx"
+outer:
+  inner:
+  - k: "trailing \nx"
+    ? "trailing \nx"
+    : "trailing \nx"
+  - - "trailing \nx"
+
+#case 17 120
+value: "x\n "
+? "x\n "
+: 1
+list:
+- "x\n "
+- "x\n "
+outer:
+  inner:
+  - k: "x\n "
+    ? "x\n "
+    : "x\n "
+  - - "x\n "
+
+#case 18 182
+value: 'space at end '
+'space at end ': 1
+list:
+- 'space at end '
+- 'space at end '
+outer:
+  inner:
+  - k: 'space at end '
+    'space at end ': 'space at end '
+  - - 'space at end '
+
+#case 19 86
+value: ' '
+' ': 1
+list:
+- ' '
+- ' '
+outer:
+  inner:
+  - k: ' '
+    ' ': ' '
+  - - ' '
+
+#case 20 94
+value: '  '
+'  ': 1
+list:
+- '  '
+- '  '
+outer:
+  inner:
+  - k: '  '
+    '  ': '  '
+  - - '  '
+
+#case 21 110
+value: 'a  b'
+'a  b': 1
+list:
+- 'a  b'
+- 'a  b'
+outer:
+  inner:
+  - k: 'a  b'
+    'a  b': 'a  b'
+  - - 'a  b'
+
+#case 22 238
+value: 'Привет, мир'
+'Привет, мир': 1
+list:
+- 'Привет, мир'
+- 'Привет, мир'
+outer:
+  inner:
+  - k: 'Привет, мир'
+    'Привет, мир': 'Привет, мир'
+  - - 'Привет, мир'
+
+#case 23 448
+value: |
+  Многострочный
+  текст
+? |
+  Многострочный
+  текст
+: 1
+list:
+- |
+  Многострочный
+  текст
+- |
+  Многострочный
+  текст
+outer:
+  inner:
+  - k: |
+      Многострочный
+      текст
+    ? |
+      Многострочный
+      текст
+    : |
+      Многострочный
+      текст
+  - - |
+      Многострочный
+      текст
+
+#case 24 190
+value: 'emoji 𝄞 ✓'
+'emoji 𝄞 ✓': 1
+list:
+- 'emoji 𝄞 ✓'
+- 'emoji 𝄞 ✓'
+outer:
+  inner:
+  - k: 'emoji 𝄞 ✓'
+    'emoji 𝄞 ✓': 'emoji 𝄞 ✓'
+  - - 'emoji 𝄞 ✓'
+
+#case 25 126
+value: 'nb sp'
+'nb sp': 1
+list:
+- 'nb sp'
+- 'nb sp'
+outer:
+  inner:
+  - k: 'nb sp'
+    'nb sp': 'nb sp'
+  - - 'nb sp'
+
+#case 26 126
+value: 'nelx'
+'nelx': 1
+list:
+- 'nelx'
+- 'nelx'
+outer:
+  inner:
+  - k: 'nelx'
+    'nelx': 'nelx'
+  - - 'nelx'
+
+#case 27 126
+value: 'ls x'
+'ls x': 1
+list:
+- 'ls x'
+- 'ls x'
+outer:
+  inner:
+  - k: 'ls x'
+    'ls x': 'ls x'
+  - - 'ls x'
+
+#case 28 126
+value: 'ps x'
+'ps x': 1
+list:
+- 'ps x'
+- 'ps x'
+outer:
+  inner:
+  - k: 'ps x'
+    'ps x': 'ps x'
+  - - 'ps x'
+
+#case 29 134
+value: 'bom﻿x'
+'bom﻿x': 1
+list:
+- 'bom﻿x'
+- 'bom﻿x'
+outer:
+  inner:
+  - k: 'bom﻿x'
+    'bom﻿x': 'bom﻿x'
+  - - 'bom﻿x'
+
+#case 30 142
+value: "ctl\x01x"
+"ctl\x01x": 1
+list:
+- "ctl\x01x"
+- "ctl\x01x"
+outer:
+  inner:
+  - k: "ctl\x01x"
+    "ctl\x01x": "ctl\x01x"
+  - - "ctl\x01x"
+
+#case 31 142
+value: "del\x7fx"
+"del\x7fx": 1
+list:
+- "del\x7fx"
+- "del\x7fx"
+outer:
+  inner:
+  - k: "del\x7fx"
+    "del\x7fx": "del\x7fx"
+  - - "del\x7fx"
+
+#case 32 126
+value: "esc\ex"
+"esc\ex": 1
+list:
+- "esc\ex"
+- "esc\ex"
+outer:
+  inner:
+  - k: "esc\ex"
+    "esc\ex": "esc\ex"
+  - - "esc\ex"
+
+#case 33 102
+value: '---'
+'---': 1
+list:
+- '---'
+- '---'
+outer:
+  inner:
+  - k: '---'
+    '---': '---'
+  - - '---'
+
+#case 34 102
+value: '...'
+'...': 1
+list:
+- '...'
+- '...'
+outer:
+  inner:
+  - k: '...'
+    '...': '...'
+  - - '...'
+
+#case 35 102
+value: '- x'
+'- x': 1
+list:
+- '- x'
+- '- x'
+outer:
+  inner:
+  - k: '- x'
+    '- x': '- x'
+  - - '- x'
+
+#case 36 94
+value: '-x'
+'-x': 1
+list:
+- '-x'
+- '-x'
+outer:
+  inner:
+  - k: '-x'
+    '-x': '-x'
+  - - '-x'
+
+#case 37 142
+value: '#comment'
+'#comment': 1
+list:
+- '#comment'
+- '#comment'
+outer:
+  inner:
+  - k: '#comment'
+    '#comment': '#comment'
+  - - '#comment'
+
+#case 38 110
+value: 'a #b'
+'a #b': 1
+list:
+- 'a #b'
+- 'a #b'
+outer:
+  inner:
+  - k: 'a #b'
+    'a #b': 'a #b'
+  - - 'a #b'
+
+#case 39 158
+value: 'key: value'
+'key: value': 1
+list:
+- 'key: value'
+- 'key: value'
+outer:
+  inner:
+  - k: 'key: value'
+    'key: value': 'key: value'
+  - - 'key: value'
+
+#case 40 102
+value: 'a:b'
+'a:b': 1
+list:
+- 'a:b'
+- 'a:b'
+outer:
+  inner:
+  - k: 'a:b'
+    'a:b': 'a:b'
+  - - 'a:b'
+
+#case 41 110
+value: 'true'
+'true': 1
+list:
+- 'true'
+- 'true'
+outer:
+  inner:
+  - k: 'true'
+    'true': 'true'
+  - - 'true'
+
+#case 42 118
+value: 'false'
+'false': 1
+list:
+- 'false'
+- 'false'
+outer:
+  inner:
+  - k: 'false'
+    'false': 'false'
+  - - 'false'
+
+#case 43 110
+value: 'null'
+'null': 1
+list:
+- 'null'
+- 'null'
+outer:
+  inner:
+  - k: 'null'
+    'null': 'null'
+  - - 'null'
+
+#case 44 102
+value: '123'
+'123': 1
+list:
+- '123'
+- '123'
+outer:
+  inner:
+  - k: '123'
+    '123': '123'
+  - - '123'
+
+#case 45 94
+value: '-1'
+'-1': 1
+list:
+- '-1'
+- '-1'
+outer:
+  inner:
+  - k: '-1'
+    '-1': '-1'
+  - - '-1'
+
+#case 46 102
+value: '1.5'
+'1.5': 1
+list:
+- '1.5'
+- '1.5'
+outer:
+  inner:
+  - k: '1.5'
+    '1.5': '1.5'
+  - - '1.5'
+
+#case 47 86
+value: '~'
+'~': 1
+list:
+- '~'
+- '~'
+outer:
+  inner:
+  - k: '~'
+    '~': '~'
+  - - '~'
+
+#case 48 98
+value: 'yes'
+yes: 1
+list:
+- 'yes'
+- 'yes'
+outer:
+  inner:
+  - k: 'yes'
+    yes: 'yes'
+  - - 'yes'
+
+#case 49 106
+value: 'True'
+True: 1
+list:
+- 'True'
+- 'True'
+outer:
+  inner:
+  - k: 'True'
+    True: 'True'
+  - - 'True'
+
+#case 50 106
+value: 'NULL'
+NULL: 1
+list:
+- 'NULL'
+- 'NULL'
+outer:
+  inner:
+  - k: 'NULL'
+    NULL: 'NULL'
+  - - 'NULL'
+
+#case 51 126
+value: '${env}'
+'${env}': 1
+list:
+- '${env}'
+- '${env}'
+outer:
+  inner:
+  - k: '${env}'
+    '${env}': '${env}'
+  - - '${env}'
+
+#case 52 86
+value: '?'
+'?': 1
+list:
+- '?'
+- '?'
+outer:
+  inner:
+  - k: '?'
+    '?': '?'
+  - - '?'
+
+#case 53 86
+value: ':'
+':': 1
+list:
+- ':'
+- ':'
+outer:
+  inner:
+  - k: ':'
+    ':': ':'
+  - - ':'
+
+#case 54 102
+value: '[x]'
+'[x]': 1
+list:
+- '[x]'
+- '[x]'
+outer:
+  inner:
+  - k: '[x]'
+    '[x]': '[x]'
+  - - '[x]'
+
+#case 55 102
+value: '{x}'
+'{x}': 1
+list:
+- '{x}'
+- '{x}'
+outer:
+  inner:
+  - k: '{x}'
+    '{x}': '{x}'
+  - - '{x}'
+
+#case 56 94
+value: '&a'
+'&a': 1
+list:
+- '&a'
+- '&a'
+outer:
+  inner:
+  - k: '&a'
+    '&a': '&a'
+  - - '&a'
+
+#case 57 94
+value: '*a'
+'*a': 1
+list:
+- '*a'
+- '*a'
+outer:
+  inner:
+  - k: '*a'
+    '*a': '*a'
+  - - '*a'
+
+#case 58 94
+value: '!t'
+'!t': 1
+list:
+- '!t'
+- '!t'
+outer:
+  inner:
+  - k: '!t'
+    '!t': '!t'
+  - - '!t'
+
+#case 59 86
+value: '|'
+'|': 1
+list:
+- '|'
+- '|'
+outer:
+  inner:
+  - k: '|'
+    '|': '|'
+  - - '|'
+
+#case 60 86
+value: '>'
+'>': 1
+list:
+- '>'
+- '>'
+outer:
+  inner:
+  - k: '>'
+    '>': '>'
+  - - '>'
+
+#case 61 86
+value: '%'
+'%': 1
+list:
+- '%'
+- '%'
+outer:
+  inner:
+  - k: '%'
+    '%': '%'
+  - - '%'
+
+#case 62 86
+value: '@'
+'@': 1
+list:
+- '@'
+- '@'
+outer:
+  inner:
+  - k: '@'
+    '@': '@'
+  - - '@'
+
+#case 63 86
+value: '`'
+'`': 1
+list:
+- '`'
+- '`'
+outer:
+  inner:
+  - k: '`'
+    '`': '`'
+  - - '`'
+
+#case 64 1684
+value: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+: 1
+list:
+- 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+- 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+outer:
+  inner:
+  - k: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+    ? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    : 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+  - - 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+#case 65 1018
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 66 1026
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 67 1034
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 68 1042
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 69 1050
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 70 1068
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    ? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+    : 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 71 1076
+value: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+: 1
+list:
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+- 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+outer:
+  inner:
+  - k: 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+    ? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+    : 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+  - - 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+
+#case 72 216
+value: |-
+  a'b
+  c'd
+? |-
+  a'b
+  c'd
+: 1
+list:
+- |-
+  a'b
+  c'd
+- |-
+  a'b
+  c'd
+outer:
+  inner:
+  - k: |-
+      a'b
+      c'd
+    ? |-
+      a'b
+      c'd
+    : |-
+      a'b
+      c'd
+  - - |-
+      a'b
+      c'd
+
+#case 73 120
+value: "\t\n"
+? "\t\n"
+: 1
+list:
+- "\t\n"
+- "\t\n"
+outer:
+  inner:
+  - k: "\t\n"
+    ? "\t\n"
+    : "\t\n"
+  - - "\t\n"
+
+#case 74 120
+value: "\r\n"
+? "\r\n"
+: 1
+list:
+- "\r\n"
+- "\r\n"
+outer:
+  inner:
+  - k: "\r\n"
+    ? "\r\n"
+    : "\r\n"
+  - - "\r\n"
+
+#case 75 102
+value: "x\r"
+"x\r": 1
+list:
+- "x\r"
+- "x\r"
+outer:
+  inner:
+  - k: "x\r"
+    "x\r": "x\r"
+  - - "x\r"
+
+#case 76 264
+value: |-
+  line1
+
+
+  line4
+? |-
+  line1
+
+
+  line4
+: 1
+list:
+- |-
+  line1
+
+
+  line4
+- |-
+  line1
+
+
+  line4
+outer:
+  inner:
+  - k: |-
+      line1
+
+
+      line4
+    ? |-
+      line1
+
+
+      line4
+    : |-
+      line1
+
+
+      line4
+  - - |-
+      line1
+
+
+      line4
+
+#case 77 264
+value: |2-
+
+
+  leading breaks
+? |2-
+
+
+  leading breaks
+: 1
+list:
+- |2-
+
+
+  leading breaks
+- |2-
+
+
+  leading breaks
+outer:
+  inner:
+  - k: |2-
+
+
+      leading breaks
+    ? |2-
+
+
+      leading breaks
+    : |2-
+
+
+      leading breaks
+  - - |2-
+
+
+      leading breaks
+
+#case 78 168
+value: |+
+  end
+
+
+? |+
+  end
+
+
+: 1
+list:
+- |+
+  end
+
+
+- |+
+  end
+
+
+outer:
+  inner:
+  - k: |+
+      end
+
+
+    ? |+
+      end
+
+
+    : |+
+      end
+
+
+  - - |+
+      end
+
+
+
+#case 79 202
+value: 'Название'
+Название: 1
+list:
+- 'Название'
+- 'Название'
+outer:
+  inner:
+  - k: 'Название'
+    Название: 'Название'
+  - - 'Название'
+
+#case 80 122
+value: '_under'
+_under: 1
+list:
+- '_under'
+- '_under'
+outer:
+  inner:
+  - k: '_under'
+    _under: '_under'
+  - - '_under'
+
+#case 81 138
+value: 'dash-key'
+dash-key: 1
+list:
+- 'dash-key'
+- 'dash-key'
+outer:
+  inner:
+  - k: 'dash-key'
+    dash-key: 'dash-key'
+  - - 'dash-key'
+
+#case 82 130
+value: 'dot.key'
+dot.key: 1
+list:
+- 'dot.key'
+- 'dot.key'
+outer:
+  inner:
+  - k: 'dot.key'
+    dot.key: 'dot.key'
+  - - 'dot.key'
+
+#case 83 126
+value: '9start'
+'9start': 1
+list:
+- '9start'
+- '9start'
+outer:
+  inner:
+  - k: '9start'
+    '9start': '9start'
+  - - '9start'
+
+#case 84 302
+value: 'ключ с пробелом'
+'ключ с пробелом': 1
+list:
+- 'ключ с пробелом'
+- 'ключ с пробелом'
+outer:
+  inner:
+  - k: 'ключ с пробелом'
+    'ключ с пробелом': 'ключ с пробелом'
+  - - 'ключ с пробелом'
+
+#case 85 102
+value: 'x#y'
+'x#y': 1
+list:
+- 'x#y'
+- 'x#y'
+outer:
+  inner:
+  - k: 'x#y'
+    'x#y': 'x#y'
+  - - 'x#y'
+
+#case 86 118
+value: 'a　b'
+'a　b': 1
+list:
+- 'a　b'
+- 'a　b'
+outer:
+  inner:
+  - k: 'a　b'
+    'a　b': 'a　b'
+  - - 'a　b'
+
+#case 87 114
+value: 'été'
+été: 1
+list:
+- 'été'
+- 'été'
+outer:
+  inner:
+  - k: 'été'
+    été: 'été'
+  - - 'été'
+
+#case 88 102
+value: 'é'
+'é': 1
+list:
+- 'é'
+- 'é'
+outer:
+  inner:
+  - k: 'é'
+    'é': 'é'
+  - - 'é'
+
+#case 89 118
+value: "tab\t"
+"tab\t": 1
+list:
+- "tab\t"
+- "tab\t"
+outer:
+  inner:
+  - k: "tab\t"
+    "tab\t": "tab\t"
+  - - "tab\t"
+
+#case 90 118
+value: "\ttab"
+"\ttab": 1
+list:
+- "\ttab"
+- "\ttab"
+outer:
+  inner:
+  - k: "\ttab"
+    "\ttab": "\ttab"
+  - - "\ttab"
+
+#case 91 216
+value: "multi\nwith\ttab"
+? "multi\nwith\ttab"
+: 1
+list:
+- "multi\nwith\ttab"
+- "multi\nwith\ttab"
+outer:
+  inner:
+  - k: "multi\nwith\ttab"
+    ? "multi\nwith\ttab"
+    : "multi\nwith\ttab"
+  - - "multi\nwith\ttab"
+
+#case 92 328
+value: "multi\nwith trailing space \nx"
+? "multi\nwith trailing space \nx"
+: 1
+list:
+- "multi\nwith trailing space \nx"
+- "multi\nwith trailing space \nx"
+outer:
+  inner:
+  - k: "multi\nwith trailing space \nx"
+    ? "multi\nwith trailing space \nx"
+    : "multi\nwith trailing space \nx"
+  - - "multi\nwith trailing space \nx"
+
+#case 93 200
+value: |-
+  q'
+  'q
+? |-
+  q'
+  'q
+: 1
+list:
+- |-
+  q'
+  'q
+- |-
+  q'
+  'q
+outer:
+  inner:
+  - k: |-
+      q'
+      'q
+    ? |-
+      q'
+      'q
+    : |-
+      q'
+      'q
+  - - |-
+      q'
+      'q
+
+#case 94 118
+value: "\0nul"
+"\0nul": 1
+list:
+- "\0nul"
+- "\0nul"
+outer:
+  inner:
+  - k: "\0nul"
+    "\0nul": "\0nul"
+  - - "\0nul"
+
+#case 95 158
+value: 'linenext'
+'linenext': 1
+list:
+- 'linenext'
+- 'linenext'
+outer:
+  inner:
+  - k: 'linenext'
+    'linenext': 'linenext'
+  - - 'linenext'
+
+#case 96 174
+value: 'zero​width'
+'zero​width': 1
+list:
+- 'zero​width'
+- 'zero​width'
+outer:
+  inner:
+  - k: 'zero​width'
+    'zero​width': 'zero​width'
+  - - 'zero​width'
+
+#case 97 158
+value: 'private'
+'private': 1
+list:
+- 'private'
+- 'private'
+outer:
+  inner:
+  - k: 'private'
+    'private': 'private'
+  - - 'private'
+
+#case 98 134
+value: '�repl'
+'�repl': 1
+list:
+- '�repl'
+- '�repl'
+outer:
+  inner:
+  - k: '�repl'
+    '�repl': '�repl'
+  - - '�repl'
+
+#case 99 126
+value: "\uffff"
+"\uffff": 1
+list:
+- "\uffff"
+- "\uffff"
+outer:
+  inner:
+  - k: "\uffff"
+    "\uffff": "\uffff"
+  - - "\uffff"
+
+#case 100 304
+value: |-
+  high😀emoji
+  line
+? |-
+  high😀emoji
+  line
+: 1
+list:
+- |-
+  high😀emoji
+  line
+- |-
+  high😀emoji
+  line
+outer:
+  inner:
+  - k: |-
+      high😀emoji
+      line
+    ? |-
+      high😀emoji
+      line
+    : |-
+      high😀emoji
+      line
+  - - |-
+      high😀emoji
+      line
+

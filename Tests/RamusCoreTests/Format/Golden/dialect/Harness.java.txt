@@ -1,0 +1,97 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import com.ramussoft.core.format.StableIds;
+import com.ramussoft.core.format.yaml.YamlFormat;
+
+public class Harness {
+    static String hex(String h) {
+        byte[] b = new byte[h.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(h.substring(2 * i, 2 * i + 2), 16);
+        return new String(b, StandardCharsets.UTF_8);
+    }
+    static byte[] dump(Map<String, Object> doc) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        YamlFormat.write(doc, o);
+        return o.toByteArray();
+    }
+    static void record(OutputStream out, int i, byte[] data) throws IOException {
+        out.write(("#case " + i + " " + data.length + "\n").getBytes(StandardCharsets.UTF_8));
+        out.write(data);
+        out.write('\n');
+    }
+    public static void main(String[] a) throws Exception {
+        Path dir = Paths.get(a[0]);
+        List<String> strings = Files.readAllLines(dir.resolve("strings.hex"));
+        try (OutputStream out = new FileOutputStream(dir.resolve("strings.golden").toFile())) {
+            for (int i = 0; i < strings.size(); i++) {
+                String s = hex(strings.get(i));
+                ByteArrayOutputStream rec = new ByteArrayOutputStream();
+                Map<String, Object> d1 = new LinkedHashMap<>(); d1.put("value", s);
+                rec.write(dump(d1));
+                Map<String, Object> d2 = new LinkedHashMap<>(); d2.put(s, 1L);
+                rec.write(dump(d2));
+                Map<String, Object> d3 = new LinkedHashMap<>(); d3.put("list", new ArrayList<Object>(Arrays.asList(s, s)));
+                rec.write(dump(d3));
+                Map<String, Object> inner = new LinkedHashMap<>(); inner.put("k", s); inner.put(s, s);
+                Map<String, Object> mid = new LinkedHashMap<>(); mid.put("inner", new ArrayList<Object>(Arrays.asList(inner, new ArrayList<Object>(Arrays.asList(s)))));
+                Map<String, Object> d4 = new LinkedHashMap<>(); d4.put("outer", mid);
+                rec.write(dump(d4));
+                record(out, i, rec.toByteArray());
+            }
+        }
+        List<String> doubles = Files.readAllLines(dir.resolve("doubles.hex"));
+        try (OutputStream out = new FileOutputStream(dir.resolve("doubles.golden").toFile())) {
+            for (int i = 0; i < doubles.size(); i++) {
+                double d = Double.longBitsToDouble(Long.parseUnsignedLong(doubles.get(i), 16));
+                Map<String, Object> d1 = new LinkedHashMap<>(); d1.put("v", d);
+                record(out, i, dump(d1));
+            }
+        }
+        // a structural document
+        try (OutputStream out = new FileOutputStream(dir.resolve("structure.golden").toFile())) {
+            Map<String, Object> doc = new LinkedHashMap<>();
+            doc.put("schema", 4);
+            doc.put("empty-list", new ArrayList<Object>());
+            doc.put("empty-map", new LinkedHashMap<String, Object>());
+            doc.put("flag", Boolean.TRUE);
+            doc.put("neg", -5L);
+            List<Object> tables = new ArrayList<>();
+            tables.add(new ArrayList<Object>(Arrays.asList("a", "b")));
+            tables.add(new ArrayList<Object>());
+            Map<String, Object> row = new LinkedHashMap<>(); row.put("x", 1L); row.put("y", "z\nw");
+            tables.add(new ArrayList<Object>(Arrays.asList(row, row)));
+            tables.add(new ArrayList<Object>(Arrays.asList(new ArrayList<Object>(Arrays.asList(1L, 2L)), new LinkedHashMap<String, Object>())));
+            doc.put("tables", tables);
+            Map<String, Object> nested = new LinkedHashMap<>();
+            nested.put("list", new ArrayList<Object>(Arrays.asList(new LinkedHashMap<String, Object>(), new ArrayList<Object>(), "s")));
+            Map<String, Object> deeper = new LinkedHashMap<>(); deeper.put("m", nested);
+            doc.put("nested", deeper);
+            doc.put("", "empty key");
+            doc.put("last", "ends\n\n");
+            record(out, 0, dump(doc));
+            Map<String, Object> d2 = new LinkedHashMap<>();
+            d2.put("only", "x\n");
+            record(out, 1, dump(d2));
+            Map<String, Object> d3 = new LinkedHashMap<>();
+            record(out, 2, dump(d3));
+            Map<String, Object> d4 = new LinkedHashMap<>();
+            d4.put("root", "\n");
+            record(out, 3, dump(d4));
+        }
+        try (PrintStream out = new PrintStream(new FileOutputStream(dir.resolve("ids.tsv").toFile()), true, "UTF-8")) {
+            Random r = new Random(11);
+            String[] kinds = {"element", "qualifier", "attribute", "x", ""};
+            long[] fixed = {0, 1, 2, 3, 31, 32, 1000, 32767, 32768, (1L << 30) - 1, 1L << 30, (1L << 30) + 1, 1L << 40, Long.MAX_VALUE};
+            for (String k : kinds) {
+                for (long id : fixed) out.println(k + "\t" + id + "\t" + StableIds.of(k, id));
+                for (int i = 0; i < 200; i++) { long id = r.nextInt(1 << 30); out.println(k + "\t" + id + "\t" + StableIds.of(k, id)); }
+            }
+        }
+        List<String> slugs = Files.readAllLines(dir.resolve("slugs.hex"));
+        try (PrintStream out = new PrintStream(new FileOutputStream(dir.resolve("slugs.golden").toFile()), true, "UTF-8")) {
+            for (String h : slugs) out.println(StableIds.slug(hex(h)) + "\t" + StableIds.fileName("qualifier", hex(h), 42));
+        }
+    }
+}
