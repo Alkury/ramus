@@ -1,60 +1,80 @@
-# Ramus 3.0 for macOS
+<div align="center">
 
-**IDEF0 and DFD business-process modeller — a native macOS app for Apple silicon.**
+<img src="Docs/icon.png" width="128" alt="Ramus">
 
-Ramus 3.0 is a complete rewrite of [Ramus](https://github.com/Vitaliy-Yakovchuk/ramus) by Vitaliy Yakovchuk
-in Swift and SwiftUI for macOS 27. It opens and saves the same `.rsf` models as Ramus for Java/Windows, so
-existing coursework and company models keep working.
+# Ramus 3.0 для macOS
 
-macOS version by **tg [@alkury](https://t.me/alkury)**.
+**Моделирование бизнес-процессов в нотациях IDEF0 и DFD — нативное приложение для Mac на Apple silicon**
 
-## What's inside
+**Русский** · [English](README.en.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [中文](README.zh.md)
 
-- **Diagrams:** IDEF0, DFD and DFDS with the original Ramus geometry: arrow routing, tunnels, squiggles,
-  decomposition, add/remove level, the IDEF0 frame (author, project, used at, status, context).
-- **Classic preview:** one click shows the diagrams exactly as Ramus for Windows drew them — for teachers.
-- **Catalogs (classifiers):** item trees, attributes of every type, formulas, projections (link matrices),
-  data versions, item icons (1002 built-in), import/export of catalogs between models, Excel import/export.
-- **Reports and charts** stored in the model, with PDF, Word and HTML export.
-- **Printing:** every diagram on its own landscape page; PDF and SVG export.
-- **Team work:** connect to a Ramus server or share a model from your Mac; users, groups and catalog rights.
-- **AI agents (MCP):** `ramus-mcp` lets Claude and other MCP clients build models through tools —
-  boxes, arrows, decomposition, catalogs — without screenshots. See [Docs/MCP.md](Docs/MCP.md).
-- English, Russian and Ukrainian interface; light and dark appearance; trackpad zoom.
+[Скачать Ramus 3.0](https://github.com/Alkury/ramus/releases/latest) · Версия для macOS — tg [@alkury](https://t.me/alkury)
 
-## Install
+</div>
 
-Download `Ramus-3.0.0-arm64.dmg` from [Releases](https://github.com/Alkury/ramus/releases), open it and drag
-**Ramus** to Applications. The app is not notarised: the first time, right-click it and choose **Open**.
+---
 
-Connect an AI agent (Claude Code):
+Ramus 3.0 — полностью переписанный на Swift и SwiftUI [Ramus](https://github.com/Vitaliy-Yakovchuk/ramus)
+Виталия Яковчука для macOS 27. Программа открывает и сохраняет те же файлы `.rsf`, что и Ramus для
+Windows/Java, поэтому курсовые, лабораторные и рабочие модели продолжают работать.
+
+## Возможности
+
+- **Диаграммы IDEF0, DFD и DFDS** с оригинальной логикой Ramus: трассировка стрелок, туннели, тильды,
+  декомпозиция, добавление и удаление уровня, стрелки между диаграммами, рамка IDEF0 (автор, проект,
+  «используется в», статус, контекст).
+- **«Как в оригинале»** — одним нажатием показывает диаграммы точно так же, как Ramus для Windows.
+  Удобно, когда работу проверяет преподаватель.
+- **Классификаторы:** дерево элементов, атрибуты всех типов, формулы, проекции (матрицы связей),
+  версии данных, 1002 встроенные иконки, импорт и экспорт классификаторов между моделями, Excel.
+- **Отчёты и графики**, хранящиеся в модели, с экспортом в PDF, Word и HTML.
+- **Печать** — каждая диаграмма на отдельном листе; экспорт в PDF и SVG.
+- **Командная работа:** подключение к серверу Ramus или общий доступ к модели прямо с вашего Mac;
+  пользователи, группы и права на классификаторы.
+- **ИИ-агенты (MCP):** `ramus-mcp` позволяет Claude и другим MCP-клиентам строить модели через
+  инструменты — работы, стрелки, декомпозицию, классификаторы — без скриншотов.
+  Подробнее: [Docs/MCP.md](Docs/MCP.md).
+- Интерфейс на русском, украинском и английском; светлая и тёмная тема; масштаб жестом на трекпаде.
+
+## Установка
+
+1. Скачайте `Ramus-3.0.0-arm64.dmg` со страницы [релизов](https://github.com/Alkury/ramus/releases).
+2. Откройте его и перетащите **Ramus** в «Программы».
+3. Приложение не нотаризовано Apple: при первом запуске нажмите на него правой кнопкой и выберите
+   **«Открыть»**.
+
+Подключение ИИ-агента (Claude Code):
 
 ```bash
 claude mcp add ramus -- /Applications/Ramus.app/Contents/MacOS/ramus-mcp
 ```
 
-## Build from source
+## Сборка из исходников
 
-Requires Xcode 27 (Swift 6.4) on macOS 27, Apple silicon.
+Нужны Xcode 27 (Swift 6.4), macOS 27 и Mac на Apple silicon.
 
 ```bash
-swift build                       # all modules
-swift build --build-tests         # then run the suites with xcrun xctest
-Packaging/build-app.sh            # dist/Ramus.app (release, with icon, translations, ramus-mcp)
+swift build                    # все модули
+swift build --build-tests      # тесты; запуск — xcrun xctest
+Packaging/build-app.sh         # dist/Ramus.app (релиз, иконка, переводы, ramus-mcp)
+Packaging/build-dmg.sh         # dist/Ramus-<версия>-arm64.dmg
 ```
 
-| Module | Purpose |
+| Модуль | Назначение |
 |---|---|
-| `RamusCore` | engine, journal (undo/redo), `.rsf` and YAML formats |
-| `RamusAttributes`, `RamusEval` | attribute types, catalogs, formulas |
-| `RamusIDEF0` | IDEF0/DFD model and the diagram editor |
-| `RamusReports`, `RamusCharts`, `RamusExcel` | reports, charts, Excel |
-| `RamusNet` | multi-user server and client |
-| `RamusWorkspace` | view models of tables, attributes, settings |
-| `RamusAgent`, `ramus-mcp` | MCP server for AI agents |
-| `RamusDesign`, `RamusUI`, `RamusApp` | the macOS 27 interface |
+| `RamusCore` | движок, журнал отмены, форматы `.rsf` и YAML |
+| `RamusAttributes`, `RamusEval` | типы атрибутов, классификаторы, формулы |
+| `RamusIDEF0` | модель IDEF0/DFD и редактор диаграмм |
+| `RamusReports`, `RamusCharts`, `RamusExcel` | отчёты, графики, Excel |
+| `RamusNet` | сервер и клиент для совместной работы |
+| `RamusWorkspace` | модели таблиц, атрибутов и настроек |
+| `RamusAgent`, `ramus-mcp` | MCP-сервер для ИИ-агентов |
+| `RamusDesign`, `RamusUI`, `RamusApp` | интерфейс macOS 27 |
 
-## License
+## Авторы и лицензия
 
-GNU General Public License v3 — see [LICENSE](LICENSE). Ramus 3.0 is a derivative work of Ramus by
-Vitaliy Yakovchuk; the original Java sources remain available in the upstream repository.
+Версия для macOS — tg [@alkury](https://t.me/alkury). Оригинальный Ramus — Виталий Яковчук.
+
+Свободное ПО под лицензией GNU GPL v3 — см. [LICENSE](LICENSE). Ramus 3.0 — производная работа
+от Ramus; исходный код на Java доступен в истории этого репозитория и в
+[оригинальном репозитории](https://github.com/Vitaliy-Yakovchuk/ramus).
